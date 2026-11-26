@@ -8,8 +8,8 @@ add_result     : in  std_logic_vector(3 downto 0);
 sub_result     : in  std_logic_vector(3 downto 0);
 inc_result     : in  std_logic_vector(3 downto 0);
 dec_result     : in  std_logic_vector(3 downto 0);
-rotr_result    : in  std_logic_vector(3 downto 0);
-rotl_result    : in  std_logic_vector(3 downto 0);
+rotr_result    : in  std_logic_vector(7 downto 0);
+rotl_result    : in  std_logic_vector(7 downto 0);
 merge_result   : in  std_logic_vector(7 downto 0);
 shiftl_result  : in  std_logic_vector(7 downto 0);
 selected_value : out std_logic_vector(7 downto 0)
@@ -34,8 +34,6 @@ signal add_8bit  : std_logic_vector(7 downto 0);
 signal sub_8bit  : std_logic_vector(7 downto 0);
 signal inc_8bit  : std_logic_vector(7 downto 0);
 signal dec_8bit  : std_logic_vector(7 downto 0);
-signal rotr_8bit : std_logic_vector(7 downto 0);
-signal rotl_8bit : std_logic_vector(7 downto 0);
 
 signal add_or_sub     : std_logic_vector(7 downto 0);
 signal inc_or_dec     : std_logic_vector(7 downto 0);
@@ -59,8 +57,6 @@ add_8bit  <= zeros_4bit & add_result;
 sub_8bit  <= zeros_4bit & sub_result;
 inc_8bit  <= zeros_4bit & inc_result;
 dec_8bit  <= zeros_4bit & dec_result;
-rotr_8bit <= zeros_4bit & rotr_result;
-rotl_8bit <= zeros_4bit & rotl_result;
 
 mux_add_sub : mux_2to1_8bit
     port map (
@@ -80,8 +76,8 @@ mux_inc_dec : mux_2to1_8bit
 
 mux_rotr_rotl : mux_2to1_8bit
     port map (
-        in0     => rotr_8bit,
-        in1     => rotl_8bit,
+        in0     => rotr_result,
+        in1     => rotl_result,
         sel     => opcode_sel(0),
         mux_out => rotr_or_rotl
     );
@@ -94,7 +90,7 @@ mux_merge_clear : mux_2to1_8bit
         mux_out => merge_or_clear
     );
 
-mux_shiftl_unused : mux_2to1_8bit
+mux_shiftl_clear : mux_2to1_8bit
     port map (
         in0     => shiftl_result,
         in1     => zeros_8bit,
