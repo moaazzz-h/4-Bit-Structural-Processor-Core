@@ -30,6 +30,9 @@ architecture Structural of Processor_Top is
 	signal merge_result : STD_LOGIC_VECTOR(7 downto 0);
 	signal clear_result : STD_LOGIC_VECTOR(7 downto 0);
 	
+	signal alu_select    : STD_LOGIC_VECTOR(3 downto 0);
+	signal selected_value : STD_LOGIC_VECTOR(7 downto 0);
+	
 		component ripple_carry_adder is 
 		 Port (
 		 A, B : in STD_LOGIC_VECTOR(3 downto 0);
@@ -75,7 +78,27 @@ architecture Structural of Processor_Top is
 		 port (
        B : in STD_LOGIC_VECTOR(3 downto 0);
        Output_Bus : out STD_LOGIC_VECTOR(7 downto 0)
-		);end component;
+		 );end component;
+		
+		 component Opcode_Decoder is
+		 Port (
+       opcode_in  : in  STD_LOGIC_VECTOR(3 downto 0);
+       alu_select : out STD_LOGIC_VECTOR(3 downto 0)
+		 );end component;
+
+		 component MUX_8bit is
+       port (
+        opcode_sel    : in STD_LOGIC_VECTOR(3 downto 0);
+        add_result    : in STD_LOGIC_VECTOR(3 downto 0);
+        sub_result    : in STD_LOGIC_VECTOR(3 downto 0);
+        inc_result    : in STD_LOGIC_VECTOR(3 downto 0);
+        dec_result    : in STD_LOGIC_VECTOR(3 downto 0);
+        rotr_result   : in STD_LOGIC_VECTOR(7 downto 0);
+        rotl_result   : in STD_LOGIC_VECTOR(7 downto 0);
+        merge_result  : in STD_LOGIC_VECTOR(7 downto 0);
+        shiftl_result : in STD_LOGIC_VECTOR(7 downto 0);
+        selected_value : out STD_LOGIC_VECTOR(7 downto 0)
+       );end component;
 		 
 	begin
 		
@@ -122,5 +145,23 @@ architecture Structural of Processor_Top is
 		
 		merge_result <= A & B ;
 		clear_result <= "00000000";
+		
+		DECODER1: Opcode_Decoder
+		port map (
+        opcode_in  => Opcode,
+        alu_select => alu_select);
+		  
+		MUX1: MUX_8bit
+		port map (
+        opcode_sel     => alu_select,
+        add_result     => add_sum,
+        sub_result     => sub_diff,
+        inc_result     => inc_result,
+        dec_result     => dec_result,
+        rotr_result    => circular_right_result,
+        rotl_result    => circular_left_result,
+        merge_result   => merge_result,
+        shiftl_result  => concat_result,
+        selected_value => selected_value);
 		
 	end Structural ;
