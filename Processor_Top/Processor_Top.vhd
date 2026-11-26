@@ -22,6 +22,13 @@ architecture Structural of Processor_Top is
 	signal sub_diff  : STD_LOGIC_VECTOR(3 downto 0);
 	signal sub_carry : STD_LOGIC;
 	
+	signal concat_result : STD_LOGIC_VECTOR(7 downto 0);
+	
+	signal circular_left_result  : STD_LOGIC_VECTOR(7 downto 0);
+	signal circular_right_result : STD_LOGIC_VECTOR(7 downto 0);
+	
+	signal merge_result : STD_LOGIC_VECTOR(7 downto 0);
+	signal clear_result : STD_LOGIC_VECTOR(7 downto 0);
 	
 		component ripple_carry_adder is 
 		 Port (
@@ -51,6 +58,25 @@ architecture Structural of Processor_Top is
         Cout : out STD_LOGIC
 	    ); end component;
 		 
+		 component concat_Shifter is
+		 Port (
+        A          : in STD_LOGIC_VECTOR(3 downto 0);
+        B          : in STD_LOGIC_VECTOR(3 downto 0);
+        Output_Bus : out STD_LOGIC_VECTOR(7 downto 0)
+		 );end component;
+		 
+		 component circularshiftBleft is
+		 port (
+       B : in STD_LOGIC_VECTOR(3 downto 0);
+       Output_Bus : out STD_LOGIC_VECTOR(7 downto 0)
+		 );end component;
+
+		 component circularshiftBright is
+		 port (
+       B : in STD_LOGIC_VECTOR(3 downto 0);
+       Output_Bus : out STD_LOGIC_VECTOR(7 downto 0)
+		);end component;
+		 
 	begin
 		
 		ADD1: ripple_carry_adder
@@ -77,5 +103,24 @@ architecture Structural of Processor_Top is
 		B => B,
 		Diff => sub_diff,
 		Cout => sub_carry);
+		
+		CONCAT_SHIFT1: concat_Shifter
+		port map (
+		A          => A,
+		B          => B,
+		Output_Bus => concat_result);
+		
+		SHIFT_LEFT1: circularshiftBleft
+		port map (
+		B => B,
+		Output_Bus => circular_left_result);
+
+		SHIFT_RIGHT1: circularshiftBright
+		port map (
+		B => B,
+		Output_Bus => circular_right_result);
+		
+		merge_result <= A & B ;
+		clear_result <= "00000000";
 		
 	end Structural ;
