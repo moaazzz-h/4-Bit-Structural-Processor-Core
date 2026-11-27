@@ -28,10 +28,13 @@ architecture Structural of Processor_Top is
 	signal circular_right_result : STD_LOGIC_VECTOR(7 downto 0);
 	
 	signal merge_result : STD_LOGIC_VECTOR(7 downto 0);
-	signal clear_result : STD_LOGIC_VECTOR(7 downto 0);
 	
 	signal alu_select    : STD_LOGIC_VECTOR(3 downto 0);
 	signal selected_value : STD_LOGIC_VECTOR(7 downto 0);
+	
+	signal registered_output : STD_LOGIC_VECTOR(7 downto 0);
+	
+	
 	
 		component ripple_carry_adder is 
 		 Port (
@@ -100,6 +103,13 @@ architecture Structural of Processor_Top is
         selected_value : out STD_LOGIC_VECTOR(7 downto 0)
        );end component;
 		 
+		 component Output_Register is
+		 port(
+		  clk      : in  STD_LOGIC;
+		  data_in  : in  STD_LOGIC_VECTOR(7 downto 0);
+		  data_out : out STD_LOGIC_VECTOR(7 downto 0)
+		 ); end component;
+		 
 	begin
 		
 		ADD1: ripple_carry_adder
@@ -144,7 +154,6 @@ architecture Structural of Processor_Top is
 		Output_Bus => circular_right_result);
 		
 		merge_result <= A & B ;
-		clear_result <= "00000000";
 		
 		DECODER1: Opcode_Decoder
 		port map (
@@ -163,5 +172,13 @@ architecture Structural of Processor_Top is
         merge_result   => merge_result,
         shiftl_result  => concat_result,
         selected_value => selected_value);
+		  
+		OUTPUT_REG1: Output_Register
+		port map(
+			clk 		=> clk,
+			data_in  => selected_value,
+			data_out => registered_output );
+		
+		Output_Bus <= registered_output;
 		
 	end Structural ;
